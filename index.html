@@ -15,13 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="preload" as="fetch" crossorigin href="plan.json">
-<link rel="preload" as="image" crossorigin href="light/G.webp">
-<link rel="preload" as="image" crossorigin href="light/U.webp">
-<link rel="preload" as="image" crossorigin href="tex/marble.webp">
-<link rel="preload" as="image" crossorigin href="tex/noir.webp">
-<link rel="preload" as="image" crossorigin href="tex/wood.webp">
-<link rel="preload" as="image" crossorigin href="tex/ripple.webp">
-<link rel="modulepreload" href="app.js">
+<link rel="preload" as="fetch" crossorigin href="app.js">
 <style>
 @font-face{font-family:V;font-weight:400;src:url(fonts/vazirmatn-arabic-300-normal.woff2)}
 @font-face{font-family:V;font-weight:700;src:url(fonts/vazirmatn-arabic-600-normal.woff2)}
@@ -62,7 +56,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tour #lbl,.inside #lbl{display:none}
 .tour .ui{opacity:0;pointer-events:none}
 @media (max-width:640px){#top h1{font-size:21px}#card{top:auto;bottom:76px;left:10px;right:10px;width:auto}#hint{display:none}button{font-size:13px;padding:8px 10px}}
-#load{background:#0b0f18 url(preview.jpg) center/cover;align-items:flex-end}#load span{margin-bottom:12vh;padding:10px 20px;border-radius:14px;background:rgba(14,16,22,.82);font-weight:700}
+#load{background:#0b0f18 url(load.webp) center/cover;align-items:flex-end}#load span{margin-bottom:12vh;padding:10px 20px;border-radius:14px;background:rgba(14,16,22,.82);font-weight:700}
 </style>
 </head>
 <body>
@@ -88,6 +82,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 <button id="bNight" class="on">شب</button>
 <button id="bTour">تور سینمایی</button>
 </div>
-<script type="module" src="app.js"></script>
+<div id="more" hidden style="position:fixed;top:52px;left:16px;z-index:2;font-size:12px;padding:6px 10px;border-radius:10px;background:rgba(14,16,22,.7);pointer-events:none">در حال رسیدن جزئیات…</div>
+<script>
+// downloads with progress; a stalled or cut transfer goes on from where it stopped
+async function GRAB(u,on){let B=[],n=0;if(window.FILES&&FILES[u]){const s=atob(FILES[u]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a])}
+  for(let k=0;;k++){const c=new AbortController();let t;const arm=s=>{clearTimeout(t);t=setTimeout(()=>c.abort(),s*1000)};
+    try{arm(25);const r=await fetch(u,{signal:c.signal,headers:n&&/webp$/.test(u)?{Range:'bytes='+n+'-'}:{}});if(!r.ok)throw Error(r.status);if(r.status!==206){B=[];n=0}
+      const d=r.body.getReader();for(;;){arm(12);const{done,value}=await d.read();if(done)break;B.push(value);n+=value.length;on&&on(n)}clearTimeout(t);return new Blob(B,{type:/webp$/.test(u)?'image/webp':'text/javascript'})}
+    catch(e){clearTimeout(t);if(k>7)throw e;await new Promise(r=>setTimeout(r,Math.min(6000,500*2**k)))}}}
+function FAIL(){const s=document.querySelector('#load span');if(s){s.innerHTML='اینترنت قطع و وصل می‌شود <button onclick="location.reload()" style="background:#e9bd5e;color:#1b140a;margin-right:10px">دوباره</button>'}}
+</script>
+<script>GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/803432*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
 </body>
 </html>
