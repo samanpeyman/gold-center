@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>گلد سنتر — مدل سه‌بعدی</title>
+<meta name="description" content="مدل سه‌بعدی مجتمع طلا و جواهر گلد سنتر، رشت، خیابان شریعتی">
+<meta property="og:type" content="website">
+<meta property="og:title" content="گلد سنتر">
+<meta property="og:description" content="مدل سه‌بعدی مجتمع طلا و جواهر گلد سنتر، رشت، خیابان شریعتی">
+<meta property="og:url" content="https://samanpeyman.github.io/gold-center/">
+<meta property="og:image" content="https://samanpeyman.github.io/gold-center/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:V;font-weight:400;src:url(fonts/vazirmatn-arabic-300-normal.woff2)}
+@font-face{font-family:V;font-weight:700;src:url(fonts/vazirmatn-arabic-600-normal.woff2)}
+@font-face{font-family:V;font-weight:900;src:url(fonts/vazirmatn-arabic-800-normal.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f18;font-family:V,Tahoma,sans-serif;color:#f3ead8;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{position:fixed;z-index:2;transition:opacity .4s}
+#top{top:14px;right:16px;left:16px;display:flex;align-items:center;gap:14px;pointer-events:none}
+#top h1{margin:0;font-weight:900;font-size:26px;color:#e9bd5e;text-shadow:0 2px 12px #0008}
+#top span{font-size:13px;opacity:.8}
+#bar{bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(14,16,22,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1a;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+button{font-family:inherit;font-size:14px;font-weight:700;color:#f3ead8;background:transparent;border:0;border-radius:11px;padding:9px 13px;white-space:nowrap;cursor:pointer}
+button.on{background:#e9bd5e;color:#1b140a}
+button:hover:not(.on){background:#ffffff14}
+.sep{width:1px;background:#ffffff22;margin:6px 2px;flex:none}
+#card{top:64px;left:16px;width:270px;padding:16px 18px;border-radius:16px;background:rgba(14,16,22,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #e9bd5e55;opacity:0;pointer-events:none}
+#card.show{opacity:1;pointer-events:auto}
+#card b{display:block;font-size:30px;font-weight:900;color:#e9bd5e;line-height:1.2}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 14px;font-size:14px}
+#card dt{opacity:.65}#card dd{margin:0;font-weight:700}
+#card .row{display:flex;gap:8px}
+#card .row button{flex:1;background:#e9bd5e;color:#1b140a}
+#card .row button.ghost{background:#ffffff14;color:#f3ead8;flex:none}
+#hint{top:62px;right:16px;font-size:13px;padding:8px 12px;border-radius:10px;background:rgba(14,16,22,.7);max-width:260px}
+#load{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#0b0f18;font-size:18px;transition:opacity .6s}
+ #lbl{position:fixed;inset:0;pointer-events:none;overflow:hidden;direction:ltr;z-index:1}
+#lbl i{position:absolute;left:0;top:0;font:900 12px V,Tahoma;color:#ffe2a3;background:#1d1814e6;border:1px solid #e9bd5e99;border-radius:6px;padding:0 5px;line-height:17px;white-space:nowrap}
+#lbl i.lv{font-size:14px;line-height:25px;padding:0 11px;border-radius:9px}
+#lbl i.on{background:#e9bd5e;color:#1b140a;z-index:2}
+#in{display:none;top:14px;left:50%;transform:translateX(-50%);align-items:center;gap:6px;padding:8px;border-radius:16px;background:rgba(14,16,22,.84);border:1px solid #e9bd5e55;max-width:calc(100vw - 20px);box-sizing:border-box}
+#in div{padding:0 10px;min-width:0}#in b{display:block;font-size:18px;font-weight:900;color:#e9bd5e;white-space:nowrap}#in span{font-size:13px;opacity:.85;white-space:nowrap}
+#in button{background:#ffffff14;min-height:44px}#in #inX{background:#e9bd5e;color:#1b140a}
+#walk{display:none;bottom:20px;left:50%;transform:translateX(-50%);font-size:13px;padding:8px 14px;border-radius:12px;background:rgba(14,16,22,.7);pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.inside #in{display:flex}.inside #walk{display:block}.inside #bar,.inside #top,.inside #card,.inside #hint{display:none}
+.lite #top{color:#3a2c14}.lite #top h1{color:#8a5a10;text-shadow:none}
+button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.tour #lbl,.inside #lbl{display:none}
+.tour .ui{opacity:0;pointer-events:none}
+@media (max-width:640px){#top h1{font-size:21px}#card{top:auto;bottom:76px;left:10px;right:10px;width:auto}#hint{display:none}button{font-size:13px;padding:8px 10px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">در حال ساخت مدل…</div>
+<div class="ui" id="top"><h1>گلد سنتر</h1><span>مدل سه‌بعدی مجتمع تجاری · رشت، خیابان شریعتی</span></div>
+<div class="ui" id="hint">«همکف» یا «طبقه اول» را بزنید، بعد روی هر مغازه بزنید و واردش شوید.</div>
+<div class="ui" id="card"><b id="cId"></b><dl><dt>طبقه</dt><dd id="cFl"></dd><dt>موقعیت</dt><dd id="cBl"></dd><dt>مساحت</dt><dd id="cAr"></dd><dt>کاربری</dt><dd id="cUse"></dd></dl>
+<div class="row"><button id="cIn">ورود به مغازه</button><button class="ghost" id="cX">بستن</button></div></div>
+<div id="lbl" aria-hidden="true"></div>
+<div class="ui" id="in"><button id="inX">خروج</button><div><b id="inT"></b><span id="inS"></span></div><button id="inP">قبلی</button><button id="inN">بعدی</button></div>
+<div class="ui" id="walk">برای نگاه کردن بکشید · برای راه رفتن روی کف بزنید</div>
+<div class="ui" id="bar">
+<button data-m="ext" class="on">نمای بیرون</button>
+<button data-m="ex">تفکیک طبقات</button>
+<button data-m="pk">پارکینگ</button>
+<button data-m="g">همکف</button>
+<button data-m="f1">طبقه اول</button>
+<button data-m="roof">فود سنتر و جیم</button>
+<span class="sep"></span>
+<button id="bAtr">سالن الماس</button>
+<button id="bTag" class="on" aria-pressed="true">برچسب‌ها</button>
+<button id="bNight" class="on">شب</button>
+<button id="bTour">تور سینمایی</button>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
