@@ -1,0 +1,4 @@
+Car models used in cars.bin (simplified for the web)
+BMW M6 by "tyrant monkey", Blend Swap 3557, CC0 (public domain), taken from the pbrt-v4-scenes collection
+Sport utility vehicle from sample_vehicle_launch, The Autoware Foundation, Apache License 2.0; markings removed, recoloured, wheels replaced
+Vehicle shapes and names belong to their makers; the cars are scenery only.
