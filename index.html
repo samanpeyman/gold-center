@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f18;font-family:V,
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ui{position:fixed;z-index:2;transition:opacity .4s}
 #top{top:14px;right:16px;left:16px;display:flex;align-items:center;gap:14px;pointer-events:none}
-#top h1{margin:0;font-weight:900;font-size:26px;color:#e9bd5e;text-shadow:0 2px 12px #0008}
+#top h1{margin:0;white-space:nowrap;font-weight:900;font-size:26px;color:#e9bd5e;text-shadow:0 2px 12px #0008}
 #top span{font-size:13px;opacity:.8}
 #bar{bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(14,16,22,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1a;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
@@ -90,8 +90,9 @@ async function GRAB(u,on){let B=[],n=0;if(window.FILES&&FILES[u]){const s=atob(F
     try{arm(25);const r=await fetch(u,{signal:c.signal,headers:n&&/webp$/.test(u)?{Range:'bytes='+n+'-'}:{}});if(!r.ok)throw Error(r.status);if(r.status!==206){B=[];n=0}
       const d=r.body.getReader();for(;;){arm(12);const{done,value}=await d.read();if(done)break;B.push(value);n+=value.length;on&&on(n)}clearTimeout(t);return new Blob(B,{type:/webp$/.test(u)?'image/webp':'text/javascript'})}
     catch(e){clearTimeout(t);if(k>7)throw e;await new Promise(r=>setTimeout(r,Math.min(6000,500*2**k)))}}}
-function FAIL(){const s=document.querySelector('#load span');if(s){s.innerHTML='اینترنت قطع و وصل می‌شود <button onclick="location.reload()" style="background:#e9bd5e;color:#1b140a;margin-right:10px">دوباره</button>'}}
+function GL3(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function FAIL(e){const s=document.querySelector('#load span');if(s){if(!GL3()){s.textContent='این مرورگر نمایش سه‌بعدی را پشتیبانی نمی‌کند؛ لینک را در کروم یا سافاری باز کنید';return}console.error(e);const net=!navigator.onLine||e instanceof TypeError||e&&(e.name==='AbortError'||/^\d+$/.test(e.message));s.innerHTML=(net?'اینترنت قطع و وصل می‌شود ':'مدل باز نشد ')+'<button onclick="location.reload()" style="background:#e9bd5e;color:#1b140a;margin-right:10px">دوباره</button>'}}
 </script>
-<script>GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/847595*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
+<script>if(!GL3())FAIL();else GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/854218*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
 </body>
 </html>
