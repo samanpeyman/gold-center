@@ -93,6 +93,6 @@ async function GRAB(u,on){let B=[],n=0;if(window.FILES&&FILES[u]){const s=atob(F
 function GL3(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function FAIL(e){const s=document.querySelector('#load span');if(s){if(!GL3()){s.textContent='این مرورگر نمایش سه‌بعدی را پشتیبانی نمی‌کند؛ لینک را در کروم یا سافاری باز کنید';return}console.error(e);const net=!navigator.onLine||e instanceof TypeError||e&&(e.name==='AbortError'||/^\d+$/.test(e.message));s.innerHTML=(net?'اینترنت قطع و وصل می‌شود ':'مدل باز نشد ')+'<button onclick="location.reload()" style="background:#e9bd5e;color:#1b140a;margin-right:10px">دوباره</button>'}}
 </script>
-<script>if(!GL3())FAIL();else GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/854256*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
+<script>if(!GL3())FAIL();else GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/856171*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
 </body>
 </html>
