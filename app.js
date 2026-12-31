@@ -3316,3 +3316,5 @@ if(rK>0.&&abs(vWP.y-rY)<.05){vec4 q=rM*vec4(vWP,1.);vec2 u=q.xy/q.w;vec3 a=vec3(
  * Copyright 2010-2021 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
+
+window.T3={Object3D:mn,Group:Rn,Mesh:pt,BufferGeometry:Bt,Float32BufferAttribute:wt,Shape:Ii,Path:Yi,ShapeGeometry:Er,ExtrudeGeometry:us,BoxGeometry:yn,CylinderGeometry:on,PlaneGeometry:li,MeshStandardMaterial:Qi,MeshPhysicalMaterial:il,MeshBasicMaterial:Ki,LineSegments:Xr,LineBasicMaterial:Ks,Sprite:Ja,SpriteMaterial:ea,CanvasTexture:mi,InstancedMesh:Vi,Matrix4:Ot,Vector2:$e,Vector3:I,Color:Et,DoubleSide:Mn,sRGB:On};window.dispatchEvent(new Event("t3"));
