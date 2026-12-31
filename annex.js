@@ -1,4 +1,4 @@
-// بلوک دوم گلد سنتر (واحدهای ۷۱ تا ۱۱۴) — از نقشه‌های F1-1، F1-3/F1-5 و F1-6
+// بخش غربی گلد سنتر: پارکینگ همکف (F1-1)، مغازه‌های ۷۱ تا ۱۱۴ در طبقهٔ دوم (F1-3/F1-5) و B-5 روی بام (F1-6)
 // داده‌ها در annex.json به متر و در همان دستگاه مختصات plan.json (x شرق، y شمال) است.
 (function () {
   const ok = () => window.T3 && window.APP && window.APP.PLAN && window.APP.scene;
@@ -10,7 +10,8 @@
     const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
 
     // ---------- levels ----------
-    const PK = -3.9, G = 0, CEIL = 4.6, ROOF = 5.6, PARA = 6.6, GRADE = -0.91;
+    // parking (F1-1) sits at street level; the shops (F1-3/F1-5) are on the second floor, level with the main building's upper floor
+    const LIFT = 5.6, PK = -0.91, PKr = PK - LIFT, G = 0, CEIL = 4.0, ROOF = 4.8, PARA = 5.8;
 
     // ---------- materials ----------
     const S = (c, r = .6, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, side: T.DoubleSide, envMapIntensity: m > .5 ? 1 : .32, ...o });
@@ -69,7 +70,12 @@
 
     // ---------- parking (F1-1) ----------
     prism(F, PK - .35, PK, 'pk', M.pk, true, true);
-    F.forEach((a, i) => wall(a, F[(i + 1) % F.length], PK, G - .35, .3, 'pk', M.conc, -.15));
+    F.forEach((a, i) => { const b = F[(i + 1) % F.length];
+      D.pe[i].forEach(([t0, t1, gl]) => { const p = lerp(a, b, t0), q = lerp(a, b, t1);
+        if (gl) { wall(p, q, PK, 2.8, .06, 'base', M.glass, .1); wall(p, q, 2.8, LIFT - .4, .3, 'base', M.stone, .15); }
+        else { wall(p, q, PK, LIFT - .4, .3, 'base', M.stone, .15); wall(p, q, 2.0, 3.0, .32, 'base', M.dark, .17); } });
+      wall(a, b, LIFT - .5, LIFT - .4, .45, 'base', M.gold, .22);
+      wall(a, b, PK, LIFT - .4, .3, 'pk', M.conc, -.15); });
     D.stalls.forEach(([x, y, flip, vert], i) => {
       const w = vert ? 5 : 2.5, d = vert ? 2.5 : 5, ln = (x0, y0, x1, y1) => cap([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], PK + .012, 'pk', M.line);
       if (vert) { ln(x, y, x + w, y + .1); ln(x, y + d - .1, x + w, y + d); } else { ln(x, y, x + .1, y + d); ln(x + w - .1, y, x + w, y + d); }
@@ -79,11 +85,11 @@
         boxAt(cx + (vert ? (flip ? .25 : -.25) : 0), cy + (vert ? 0 : (flip ? .25 : -.25)), 2.2, 1.55, ang, PK + .85, PK + 1.35, 'pk', M.dark);
       }
     });
-    D.cols.forEach(c => cyl(c[0], c[1], .28, PK, G - .35, 'pk', M.conc));
+    D.cols.forEach(c => cyl(c[0], c[1], .28, PK, LIFT - .35, 'pk', M.conc));
 
     // ---------- ground floor (F1-3 / F1-5) ----------
     const esc = D.esc;
-    prism(F, GRADE, G - .02, 'g', M.stone, false, false);                 // plinth
+    prism(F, -.4, G - .02, 'g', M.stone, false, false);                    // slab edge
     cap(F, G - .35, 'g', M.slab);                                        // parking ceiling seen from below
     cap(F, G, 'g', M.floor, [esc]);
     D.cols.forEach(c => cyl(c[0], c[1], .3, G, CEIL, 'g', M.wall));
@@ -119,15 +125,15 @@
       const [a, b, c, d] = esc, xs = esc.map(p => p[0]), ys = esc.map(p => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = y1 - y0;
       [[y0 + .25, y0 + W / 2 - .1], [y0 + W / 2 + .1, y1 - .25]].forEach(([s0, s1], k) => {
-        const arr = buf('g', M.step), z0 = G, z1 = PK, N = 28;
+        const arr = buf('g', M.step), z0 = G, z1 = PKr, N = 28;
         for (let i = 0; i < N; i++) {                      // stepped belt from x0 (top) to x1 (bottom)
           const t0 = i / N, t1 = (i + 1) / N, xa = x0 + 1 + (x1 - x0 - 2) * t0, xb = x0 + 1 + (x1 - x0 - 2) * t1, ya = z0 + (z1 - z0) * t0, yb = z0 + (z1 - z0) * t1;
           quad(V(xa, ya, s0), V(xb, ya, s0), V(xb, ya, s1), V(xa, ya, s1), arr); quad(V(xb, ya, s0), V(xb, yb, s0), V(xb, yb, s1), V(xb, ya, s1), arr);
         }
         [s0 - .06, s1 + .06].forEach(s => {
           const g = buf('g', M.glass), h = 1;
-          quad(V(x0 + 1, G, s), V(x1 - 1, PK, s), V(x1 - 1, PK + h, s), V(x0 + 1, G + h, s), g);
-          const gd = buf('g', M.gold); quad(V(x0 + 1, G + h, s - .05), V(x1 - 1, PK + h, s - .05), V(x1 - 1, PK + h, s + .05), V(x0 + 1, G + h, s + .05), gd);
+          quad(V(x0 + 1, G, s), V(x1 - 1, PKr, s), V(x1 - 1, PKr + h, s), V(x0 + 1, G + h, s), g);
+          const gd = buf('g', M.gold); quad(V(x0 + 1, G + h, s - .05), V(x1 - 1, PKr + h, s - .05), V(x1 - 1, PKr + h, s + .05), V(x0 + 1, G + h, s + .05), gd);
         });
       });
       wall([x0, y0], [x1, y0], G, G + 1.05, .04, 'g', M.glass); wall([x0, y1], [x1, y1], G, G + 1.05, .04, 'g', M.glass);
@@ -140,7 +146,7 @@
       p.forEach((a, i) => wall(a, p[(i + 1) % p.length], y0, y1, .2, gn, M.dark, -.1));
     };
     const coreLv = (y0, y1, gn) => { core(D.stair, y0, y1, gn); D.lifts.forEach(l => core(l, y0, y1, gn)); };
-    coreLv(PK, G - .35, 'pk'); coreLv(G, CEIL, 'g'); coreLv(ROOF, ROOF + 3.2, 'roof');
+    coreLv(PK, LIFT - .35, 'pk'); coreLv(G, CEIL, 'g'); coreLv(ROOF, ROOF + 3.2, 'roof');
     D.lifts.forEach(l => { const p = l.slice(); if (!ccw(p)) p.reverse(); cap(p, ROOF + 3.2, 'roof', M.dark); });
     cap(D.stair.slice(), ROOF + 3.2, 'roof', M.dark);
     {
@@ -172,8 +178,8 @@
         const m = lerp(a, b, .5); boxAt(m[0] + nx * 1.1, m[1] + ny * 1.1, L, 2.2, ang, 3.8, 4.05, 'fac', M.gold);   // canopy
         wall(a, b, ROOF, PARA, .3, 'fac', M.stone, .15);
       } else {
-        wall(a, b, GRADE, 4.3, .3, 'fac', M.stone, .15);
-        wall(a, b, GRADE, CEIL, .3, 'shell', M.wall, .15);
+        wall(a, b, -.4, 3.5, .3, 'fac', M.stone, .15);
+        wall(a, b, G, CEIL, .3, 'shell', M.wall, .15);
         // back-lit vitrines on long stone walls
         const k = Math.floor(L / 4.2);
         for (let j = 0; j < k; j++) { const q = lerp(a, b, (j + .5) / k); boxAt(q[0] + nx * .31, q[1] + ny * .31, 2.2, .04, ang, .9, 2.9, 'fac', M.vit); boxAt(q[0] + nx * .32, q[1] + ny * .32, 2.4, .06, ang, .8, 3.0, 'fac', M.gold); }
@@ -181,17 +187,17 @@
         const n = Math.max(1, Math.round(L / 1.2)), arr = buf('fac', M.gold);
         for (let j = 0; j < n; j++) for (let r = 0; r < 2; r++) {
           const t0 = j / n, t1 = (j + 1) / n, q0 = lerp(a, b, t0), q1 = lerp(a, b, t1), qm = lerp(a, b, (t0 + t1) / 2);
-          const z0 = 4.3 + r * 1.15, z1 = z0 + 1.15, zm = (z0 + z1) / 2, o = .33, ap = [qm[0] + nx * (o + .22), qm[1] + ny * (o + .22)];
+          const z0 = 3.5 + r * 1.15, z1 = z0 + 1.15, zm = (z0 + z1) / 2, o = .33, ap = [qm[0] + nx * (o + .22), qm[1] + ny * (o + .22)];
           const pq = (q, z) => V(q[0] + nx * o, z, q[1] + ny * o), A_ = V(ap[0], zm, ap[1]);
           tri(pq(q0, zm), pq(qm, z0), A_, arr); tri(pq(qm, z0), pq(q1, zm), A_, arr); tri(pq(q1, zm), pq(qm, z1), A_, arr); tri(pq(qm, z1), pq(q0, zm), A_, arr);
         }
-        wall(a, b, 4.3, PARA, .3, 'fac', M.dark, .15);
+        wall(a, b, 3.5, PARA, .3, 'fac', M.dark, .15);
         wall(a, b, PARA - .08, PARA, .5, 'fac', M.gold, .25);
       }
     });
     });
     // passage from the lane to the core entrance
-    cap(D.pas, GRADE + .02, 'fac', M.floor);
+    cap(D.pas, PK + .02, 'base', M.floor);
 
     // ---------- roof: unit B-5 (F1-6) ----------
     {
@@ -217,9 +223,10 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); g.computeVertexNormals();
       const mesh = new T.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'annex-' + n; G_.g.add(mesh);
     }
+    ['g', 'ceil', 'roof', 'shell', 'fac'].forEach(n => groups[n] && (groups[n].g.position.y = LIFT));
 
     // ---------- labels ----------
-    const lab = new T.Group(); lab.name = 'annex-labels'; root.add(lab);
+    const lab = new T.Group(); lab.name = 'annex-labels'; lab.position.y = LIFT; root.add(lab);
     const sprite = (t1, t2, x, py, y, sc = 1) => {
       const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x_ = c.getContext('2d');
       x_.fillStyle = 'rgba(14,16,22,.78)'; x_.beginPath(); x_.roundRect ? x_.roundRect(8, 8, 240, 112, 26) : x_.rect(8, 8, 240, 112); x_.fill();
@@ -261,18 +268,18 @@
     function select(u) {
       if (!u) { card.classList.remove('show'); selMesh.visible = false; A.render(); return; }
       const sh = new T.Shape(u.p.map(q => new T.Vector2(q[0], q[1]))); selMesh.geometry.dispose();
-      selMesh.geometry = new T.ShapeGeometry(sh); selMesh.rotation.x = -Math.PI / 2; selMesh.position.y = .05; selMesh.visible = true;
-      card.innerHTML = `<b>واحد ${fa(u.id)}</b><dl><dt>بلوک</dt><dd>بلوک دوم (غربی)</dd><dt>طبقه</dt><dd>همکف</dd><dt>مساحت</dt><dd>${fa(u.a)} متر مربع</dd><dt>کاربری</dt><dd>واحد تجاری</dd></dl>`;
+      selMesh.geometry = new T.ShapeGeometry(sh); selMesh.rotation.x = -Math.PI / 2; selMesh.position.y = LIFT + .05; selMesh.visible = true;
+      card.innerHTML = `<b>واحد ${fa(u.id)}</b><dl><dt>بخش</dt><dd>غربی</dd><dt>طبقه</dt><dd>طبقه دوم</dd><dt>مساحت</dt><dd>${fa(u.a)} متر مربع</dd><dt>کاربری</dt><dd>واحد تجاری</dd></dl>`;
       card.classList.add('show'); A.render();
     }
     const inPoly = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
     const cv = A.renderer.domElement; let down = null;
     cv.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
     cv.addEventListener('pointerup', e => {
-      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || mode !== 'g') return;
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || mode !== 'f1') return;
       const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1, .5).unproject(A.cam);
       const o = A.cam.position, dir = v.sub(o).normalize(); if (dir.y >= 0) return;
-      const t = (G + .02 - o.y) / dir.y, x = o.x + dir.x * t - root.position.x, z = o.z + dir.z * t - root.position.z;
+      const t = (LIFT + .02 - o.y) / dir.y, x = o.x + dir.x * t - root.position.x, z = o.z + dir.z * t - root.position.z;
       select(units.find(u => inPoly(x, -z, u.p)) || null);
     });
 
@@ -280,27 +287,28 @@
     let mode = 'ext';
     const show = (o) => { for (const [k, G_] of Object.entries(groups)) G_.g.visible = !!o[k]; lab.visible = !!o.lab; if (roofLab) roofLab.visible = !!o.rl; };
     function setMode(m) {
-      mode = m; if (m !== 'g') select(null);
+      mode = m; if (m !== 'f1') select(null);
       root.visible = m !== 'ex';
       if (m === 'pk') show({ pk: 1 });
-      else if (m === 'g') show({ g: 1, shell: 1, lab: 1 });
-      else show({ pk: 0, g: 1, ceil: 1, fac: 1, roof: 1, rl: m === 'roof' });
-      document.getElementById('bAnx') && document.getElementById('bAnx').classList.toggle('on', m === 'g' && annexView);
+      else if (m === 'g') show({ pk: 1, base: 1 });
+      else if (m === 'f1') show({ pk: 1, base: 1, g: 1, shell: 1, lab: 1 });
+      else show({ pk: 1, base: 1, g: 1, ceil: 1, fac: 1, roof: 1, rl: m === 'roof' });
+      document.getElementById('bAnx') && document.getElementById('bAnx').classList.toggle('on', m === 'f1' && annexView);
       A.render();
     }
     let annexView = false;
     document.querySelectorAll('#bar [data-m]').forEach(b => b.addEventListener('click', () => { annexView = false; setMode(b.dataset.m); }));
-    // button: jump to block 2 ground floor
+    // button: jump to the second-floor shops 71-114
     const xs = F.map(q => q[0]), ys = F.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const W = p => [p[0] + root.position.x, p[1], -p[2] + root.position.z];
     const roofBtn = document.querySelector('#bar [data-m="roof"]');
     if (roofBtn) {
-      const b = document.createElement('button'); b.id = 'bAnx'; b.textContent = 'بلوک دوم (۷۱ تا ۱۱۴)';
+      const b = document.createElement('button'); b.id = 'bAnx'; b.textContent = 'مغازه‌های ۷۱ تا ۱۱۴';
       roofBtn.after(b);
       b.addEventListener('click', () => {
-        const g = document.querySelector('#bar [data-m="g"]'); g && g.click();
-        annexView = true; setMode('g');
-        setTimeout(() => { const port = innerWidth < innerHeight; A.flyTo(W([cx + (port ? 6 : 14), port ? 78 : 52, cy - (port ? 30 : 40)]), W([cx, 0, cy])); b.classList.add('on'); document.querySelectorAll('#bar [data-m]').forEach(x => x.classList.remove('on')); }, 60);
+        const g = document.querySelector('#bar [data-m="f1"]'); g && g.click();
+        annexView = true; setMode('f1');
+        setTimeout(() => { const port = innerWidth < innerHeight; A.flyTo(W([cx + (port ? 6 : 14), LIFT + (port ? 78 : 52), cy - (port ? 30 : 40)]), W([cx, LIFT, cy])); b.classList.add('on'); document.querySelectorAll('#bar [data-m]').forEach(x => x.classList.remove('on')); }, 60);
       });
     }
     // night: brighter shop glow
