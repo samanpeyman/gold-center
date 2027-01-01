@@ -14,8 +14,6 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="preload" as="fetch" crossorigin href="plan.json">
-<link rel="preload" as="fetch" crossorigin href="app.js">
 <style>
 @font-face{font-family:V;font-weight:400;src:url(fonts/vazirmatn-arabic-300-normal.woff2)}
 @font-face{font-family:V;font-weight:700;src:url(fonts/vazirmatn-arabic-600-normal.woff2)}
@@ -57,12 +55,29 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tour .ui{opacity:0;pointer-events:none}
 @media (max-width:640px){#top h1{font-size:21px}#card{top:auto;bottom:76px;left:10px;right:10px;width:auto}#hint{display:none}button{font-size:13px;padding:8px 10px}}
 #load{background:#0b0f18 url(load.webp) center/cover;align-items:flex-end}#load span{margin-bottom:12vh;padding:10px 20px;border-radius:14px;background:rgba(14,16,22,.82);font-weight:700}
+#t360{margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 16px;border-radius:14px;background:#e9bd5e;color:#1b140a;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;pointer-events:auto;box-shadow:0 4px 18px #0006}
+#t360:hover{background:#f4cf7c}#t360:focus-visible{outline:2px solid #fff;outline-offset:2px}.tour #t360{pointer-events:none}
+@media (max-width:640px){#top span{display:none}}
+#pick{position:fixed;inset:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:#0b0f18}
+#pick[hidden]{display:none}
+#pick h1{position:absolute;top:calc(18px + env(safe-area-inset-top));inset-inline:0;margin:0;text-align:center;font-size:34px;line-height:1.2;font-weight:900;color:#e9bd5e;text-shadow:0 2px 16px #000c;pointer-events:none;z-index:1}
+#pick h1 small{display:block;font-size:14px;font-weight:400;color:#f3ead8}
+#pick a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding:0 20px 9vh;min-width:0;text-align:center;text-decoration:none;color:#fff;background-size:cover;background-position:center;box-shadow:inset 0 120px 90px -60px #0b0f18e0,inset 0 -260px 160px -90px #0b0f18f2}
+#pick a+a{border-inline-start:2px solid #e9bd5e}
+#pick b{font-size:30px;font-weight:900;line-height:1.2}#pick p{margin:0;text-shadow:0 1px 8px #000;font-size:15px;line-height:1.7;max-width:32ch}
+#pick i{font-style:normal;font-weight:700;font-size:16px;margin-top:8px;min-height:48px;display:flex;align-items:center;padding:0 28px;border-radius:14px;background:#e9bd5e;color:#1b140a}
+#pick a:hover i{background:#f6d68c}#pick a:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+@media (max-width:640px),(orientation:portrait){#pick{grid-template-columns:none;grid-template-rows:1fr 1fr}#pick a{padding-bottom:22px;gap:2px;box-shadow:inset 0 90px 70px -50px #0b0f18d0,inset 0 -200px 90px -60px #0b0f18}#pick a+a{border-inline-start:0;border-top:2px solid #e9bd5e;box-shadow:inset 0 -200px 90px -60px #0b0f18;padding-bottom:calc(22px + env(safe-area-inset-bottom))}#pick b{font-size:25px}#pick h1{font-size:27px}}
 </style>
 </head>
 <body>
+<div id="pick"><h1>گلد سنتر<small>مجتمع طلا و جواهر · رشت، خیابان شریعتی</small></h1>
+<a href="tour/" style="background-image:url(pick-360.jpg)"><b>تور ۳۶۰ درجه</b><p>تصویر واقعی‌نما. در یک نقطه بایستید و دور خود را ببینید.</p><i>شروع تور</i></a>
+<a href="#3d" id="go3d" style="background-image:url(pick-3d.jpg)"><b>مدل سه‌بعدی</b><p>آزاد راه بروید، طبقه‌ها را جدا کنید و وارد هر مغازه شوید.</p><i>ورود به مدل</i></a>
+</div>
 <canvas id="c"></canvas>
 <div id="load"><span>در حال آماده‌سازی مدل سه‌بعدی…</span></div>
-<div class="ui" id="top"><h1>گلد سنتر</h1><span>مدل سه‌بعدی مجتمع تجاری · رشت، خیابان شریعتی</span></div>
+<div class="ui" id="top"><h1>گلد سنتر</h1><span>مدل سه‌بعدی مجتمع تجاری · رشت، خیابان شریعتی</span><a id="t360" href="tour/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5"/><path d="M12 2.5c3 2.6 4.3 5.8 4.3 9.5S15 18.9 12 21.5C9 18.900 7.700 15.700 7.700 12S9 5.100 12 2.500"/></svg>تور ۳۶۰ درجه</a></div>
 <div class="ui" id="hint">«همکف» یا «طبقه اول» را بزنید، بعد روی هر مغازه بزنید و واردش شوید.</div>
 <div class="ui" id="card"><b id="cId"></b><dl><dt>طبقه</dt><dd id="cFl"></dd><dt>موقعیت</dt><dd id="cBl"></dd><dt>مساحت</dt><dd id="cAr"></dd><dt>کاربری</dt><dd id="cUse"></dd></dl>
 <div class="row"><button id="cIn">ورود به مغازه</button><button class="ghost" id="cX">بستن</button></div></div>
@@ -82,7 +97,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 <button id="bNight" class="on">شب</button>
 <button id="bTour">تور سینمایی</button>
 </div>
-<div id="more" hidden style="position:fixed;top:52px;left:16px;z-index:2;font-size:12px;padding:6px 10px;border-radius:10px;background:rgba(14,16,22,.7);pointer-events:none">در حال رسیدن جزئیات…</div>
+<div id="more" hidden style="position:fixed;top:66px;left:16px;z-index:2;font-size:12px;padding:6px 10px;border-radius:10px;background:rgba(14,16,22,.7);pointer-events:none">در حال رسیدن جزئیات…</div>
 <script>
 // downloads with progress; a stalled or cut transfer goes on from where it stopped
 async function GRAB(u,on){let B=[],n=0;if(window.FILES&&FILES[u]){const s=atob(FILES[u]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a])}
@@ -93,7 +108,14 @@ async function GRAB(u,on){let B=[],n=0;if(window.FILES&&FILES[u]){const s=atob(F
 function GL3(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function FAIL(e){const s=document.querySelector('#load span');if(s){if(!GL3()){s.textContent='این مرورگر نمایش سه‌بعدی را پشتیبانی نمی‌کند؛ لینک را در کروم یا سافاری باز کنید';return}console.error(e);const net=!navigator.onLine||e instanceof TypeError||e&&(e.name==='AbortError'||/^\d+$/.test(e.message));s.innerHTML=(net?'اینترنت قطع و وصل می‌شود ':'مدل باز نشد ')+'<button onclick="location.reload()" style="background:#e9bd5e;color:#1b140a;margin-right:10px">دوباره</button>'}}
 </script>
-<script>if(!GL3())FAIL();else GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/856171*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)</script>
+<script>
+// the 3D model is downloaded only when it is chosen; index.html#3d goes straight to it
+function START(){if(START.on)return;START.on=1;document.getElementById('pick').hidden=true;
+if(!GL3())FAIL();else GRAB('app.js',n=>{const s=document.querySelector('#load span');if(s)s.textContent='در حال باز شدن… '+Math.min(99,Math.round(n/856171*100)).toLocaleString('fa')+'٪'}).then(b=>import(URL.createObjectURL(b))).catch(FAIL)}
+document.getElementById('go3d').addEventListener('click',START);
+addEventListener('hashchange',()=>{if(location.hash==='#3d')START();else if(START.on)location.reload()});
+if(location.hash==='#3d'||/[?&](fx|atr)/.test(location.search))START();
+</script>
 <script src="detail.js" defer></script>
 <script src="fx.js" defer></script>
 <script src="atrium.js" defer></script>

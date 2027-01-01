@@ -10,8 +10,8 @@
     g: { name: 'راهرو همکف', p: [-6.3, 18, 1.6], yaw: 4, pitch: 0 },
     c: { name: 'بالکن طبقهٔ اول', p: [.4, -8.2, 7.2], yaw: 0, pitch: -14 },
     i: { name: 'راهرو طبقهٔ اول', p: [-6.3, 18, 7.2], yaw: 4, pitch: 0 },
-    j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: -55, pitch: -6 },
-    k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 62, pitch: 0 },
+    // roof redesign:     j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: -55, pitch: -6 },
+    // roof redesign:     k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 62, pitch: 0 },
     l: { name: 'پارکینگ', p: [-12.2, 4.6, -2.3], yaw: 12, pitch: -3 }
   };
   const $ = id => document.getElementById(id), cv = $('c'), msg = $('msg'), R = Math.PI / 180;
