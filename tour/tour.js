@@ -7,12 +7,12 @@
     a: { name: 'کنار آب‌نما', p: [.3, -7.9, 1.6], yaw: 0, pitch: 6 },
     d: { name: 'ویترین جواهرات', p: [1.5, -13.9, 1.55], yaw: 180, pitch: -3 },
     h: { name: 'داخل مغازه', p: [1.5, -20.3, 1.6], yaw: 200, pitch: -4 },
-    g: { name: 'راهرو همکف', p: [-6.3, 18, 1.6], yaw: 50, pitch: 0 },
+    g: { name: 'راهرو همکف', p: [-6.3, 18, 1.6], yaw: 4, pitch: 0 },
     c: { name: 'بالکن طبقهٔ اول', p: [.4, -8.2, 7.2], yaw: 0, pitch: -14 },
-    i: { name: 'راهرو طبقهٔ اول', p: [-6.3, 18, 7.2], yaw: 50, pitch: 0 },
-    j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: 60, pitch: -4 },
-    k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 90, pitch: 0 },
-    l: { name: 'پارکینگ', p: [-12.2, 4.6, -2.3], yaw: 40, pitch: -4 }
+    i: { name: 'راهرو طبقهٔ اول', p: [-6.3, 18, 7.2], yaw: 4, pitch: 0 },
+    j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: -55, pitch: -6 },
+    k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 62, pitch: 0 },
+    l: { name: 'پارکینگ', p: [-12.2, 4.6, -2.3], yaw: 12, pitch: -3 }
   };
   const $ = id => document.getElementById(id), cv = $('c'), msg = $('msg'), R = Math.PI / 180;
   const opt = { antialias: false, alpha: false, powerPreference: 'high-performance' }, gl2 = cv.getContext('webgl2', opt), gl = gl2 || cv.getContext('webgl', opt);

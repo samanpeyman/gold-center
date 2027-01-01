@@ -1,9 +1,10 @@
-# pack.py cube_dir stop outdir : crop the overlap, add lens glow that runs across faces, write small and full JPEGs
+# pack.py cube_dir stop outdir [gamma] : crop the overlap, add lens glow that runs across faces, write small and full JPEGs
 import sys,numpy as np,cv2
 d,n,o=sys.argv[1:4];F=['px','nx','py','ny','pz','nz']
 # GL face axes (x, y up, z): forward, right (sc), down (tc)
 AX={'px':((1,0,0),(0,0,-1),(0,-1,0)),'nx':((-1,0,0),(0,0,1),(0,-1,0)),'py':((0,1,0),(1,0,0),(0,0,1)),'ny':((0,-1,0),(1,0,0),(0,0,-1)),'pz':((0,0,1),(1,0,0),(0,-1,0)),'nz':((0,0,-1),(-1,0,0),(0,-1,0))}
 I={f:cv2.imread(f'{d}/{n}_{f}.png',-1)[:,:,:3].astype(np.float32)/65535 for f in F};S=I['px'].shape[0]
+if len(sys.argv)>4:I={f:v**(1/float(sys.argv[4])) for f,v in I.items()}
 H,W=512,1024;v,u=np.mgrid[0:H,0:W];az=(u+.5)/W*2*np.pi;el=(.5-(v+.5)/H)*np.pi;D=np.stack([np.cos(el)*np.sin(az),np.sin(el),np.cos(el)*np.cos(az)],-1)
 E=np.zeros((H,W,3),np.float32)
 for f in F:
