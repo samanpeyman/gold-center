@@ -5,19 +5,50 @@
 // ۵) ACES Filmic: صحنه به‌صورت خطی (HDR) رندر می‌شود، AO و bloom روی HDR، و ACES + sRGB یک‌بار در پاس نهایی
 // با ?fx=0 همهٔ مراحل خاموش می‌شوند (برای مقایسهٔ قبل و بعد).
 (() => {
-  const q = new URLSearchParams(location.search).get('fx');
+  // #fx-off (or ?fx=0) turns every stage off, #fx-lite forces the phone profile: hashes survive in the artifact preview
+  const q = location.hash === '#fx-off' ? '0' : new URLSearchParams(location.search).get('fx');
   const on = (k) => q === null ? true : q !== '0' && q.split(',').includes(k);
   if (q === '0') return;
   const DBG = location.search.includes('fxdbg');
+  // phones: lighter profile (fewer noise layers, no live AO while the camera moves)
+  const LITE = matchMedia('(pointer:coarse)').matches || location.search.includes('fxlite') || location.hash === '#fx-lite';
+  const FXON = { value: 1 };                              // shared by every patched material: 0 skips the surface detail (no recompile)
   const NOISE = on('noise'), NORMAL = on('normal'), AO = on('ao'), ACES = on('aces');
 
-  const NOISE_GLSL = `
+  // noise: one lookup into a small pre-computed tileable 3D texture (WebGL2), or the hash fallback (WebGL1)
+  let NT = null;
+  function noiseTex() {
+    const T = window.T3, R = window.APP.renderer;
+    if (NT !== null) return NT;
+    if (!R.capabilities.isWebGL2 || !T.DataTexture3D) return (NT = false);
+    const S = 64, P = 16, C = S / P;                       // 64^3 texels, smooth value noise with a 16-cell period
+    const lat = new Float32Array(P * P * P); let seed = 1234567;
+    for (let i = 0; i < lat.length; i++) { seed = seed * 16807 % 2147483647; lat[i] = seed / 2147483647; }
+    const L = (x, y, z) => lat[((z % P) * P + (y % P)) * P + (x % P)];
+    const sm = t => t * t * (3 - 2 * t), d = new Uint8Array(S * S * S);
+    for (let z = 0, k = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++, k++) {
+      const gx = x / C, gy = y / C, gz = z / C, ix = gx | 0, iy = gy | 0, iz = gz | 0, fx = sm(gx - ix), fy = sm(gy - iy), fz = sm(gz - iz);
+      const a = L(ix, iy, iz) + (L(ix + 1, iy, iz) - L(ix, iy, iz)) * fx, b = L(ix, iy + 1, iz) + (L(ix + 1, iy + 1, iz) - L(ix, iy + 1, iz)) * fx;
+      const c = L(ix, iy, iz + 1) + (L(ix + 1, iy, iz + 1) - L(ix, iy, iz + 1)) * fx, e = L(ix, iy + 1, iz + 1) + (L(ix + 1, iy + 1, iz + 1) - L(ix, iy + 1, iz + 1)) * fx;
+      const v = (a + (b - a) * fy) + ((c + (e - c) * fy) - (a + (b - a) * fy)) * fz;
+      d[k] = Math.round(v * 255);
+    }
+    const t = new T.DataTexture3D(d, S, S, S);
+    t.format = 1028; t.type = 1009; t.minFilter = t.magFilter = 1006; t.wrapS = t.wrapT = t.wrapR = 1000; t.needsUpdate = true;
+    return (NT = t);
+  }
+  const glsl = (tex) => `
     varying vec3 vFxW;
+    ${tex ? `precision highp sampler3D; uniform sampler3D fxNT;
+    float fxN(vec3 x){ return texture(fxNT, x * .0625).r; }` : `
     float fxH(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float fxN(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
       return mix(mix(mix(fxH(i), fxH(i + vec3(1,0,0)), f.x), mix(fxH(i + vec3(0,1,0)), fxH(i + vec3(1,1,0)), f.x), f.y),
-                 mix(mix(fxH(i + vec3(0,0,1)), fxH(i + vec3(1,0,1)), f.x), mix(fxH(i + vec3(0,1,1)), fxH(i + vec3(1,1,1)), f.x), f.y), f.z); }
-    float fxF(vec3 p){ float f = (.5 * fxN(p) + .25 * fxN(p * 2.03 + 17.1) + .125 * fxN(p * 4.07 + 31.7) + .0625 * fxN(p * 8.13 + 5.3)) / .9375; return clamp((f - .5) * 2.4 + .5, 0., 1.); }
+                 mix(mix(fxH(i + vec3(0,0,1)), fxH(i + vec3(1,0,1)), f.x), mix(fxH(i + vec3(0,1,1)), fxH(i + vec3(1,1,1)), f.x), f.y), f.z); }`}
+    float fxF(vec3 p){ ${LITE
+      ? 'float f = (.6667 * fxN(p) + .3333 * fxN(p * 2.03 + 17.1));'
+      : 'float f = (.5 * fxN(p) + .25 * fxN(p * 2.03 + 17.1) + .125 * fxN(p * 4.07 + 31.7) + .0625 * fxN(p * 8.13 + 5.3)) / .9375;'}
+      return clamp((f - .5) * 2.4 + .5, 0., 1.); }
   `;
 
   const SKIP = /led|glow|sign|glass|lamp|light|hole|sky|water|ripple|wash|neon|screen|label|sel|clear|k_|flame|hills|grass|leaf|twig/i;
@@ -47,32 +78,35 @@
       let fs = sh.fragmentShader;
       if (NOISE) fs = fs
         .replace('#include <color_fragment>', `#include <color_fragment>
+          float fxBig = .5, fxMid = .5, fxSt = 0.;
+          if (fxOn > .5) {
           vec3 fxNw = normalize(cross(dFdx(vFxW), dFdy(vFxW)));
           float fxVert = 1. - smoothstep(.35, .7, abs(fxNw.y));            // 1 on walls, 0 on floors/roofs
-          float fxBig = fxF(vFxW * .16);                                     // large blotches (weathering)
-          float fxMid = fxF(vFxW * 1.6);                                     // stone / plaster grain
+          fxBig = fxF(vFxW * .16);                                     // large blotches (weathering)
+          fxMid = fxF(vFxW * 1.6);                                     // stone / plaster grain
           float fxFine = fxN(vFxW * 22.);                                    // micro speckle
           float fxV = (fxBig - .5) * 1. + (fxMid - .5) * .6 + (fxFine - .5) * .4;
           vec3 fxC = diffuseColor.rgb * clamp(1. + fxAmp * fxV, .45, 1.5);
           fxC = mix(fxC, fxC * vec3(1.06, 1., .92), fxAmp * (fxBig - .5) * 2.4);   // warm / cool drift
           // rain streaks: noise stretched vertically, only on walls
-          float fxSt = fxF(vec3(vFxW.x * 2.2 + vFxW.z * 2.2, vFxW.y * .12, vFxW.z * .7 - vFxW.x * .7));
+          fxSt = fxF(vec3(vFxW.x * 2.2 + vFxW.z * 2.2, vFxW.y * .12, vFxW.z * .7 - vFxW.x * .7));
           fxC *= 1. - fxVert * fxAmp * .9 * smoothstep(.45, .8, fxSt);
           // grime collecting at the foot of walls, near each floor level
           float fxLv = 1e3;
           fxLv = min(fxLv, abs(vFxW.y + .91)); fxLv = min(fxLv, abs(vFxW.y)); fxLv = min(fxLv, abs(vFxW.y - 5.6)); fxLv = min(fxLv, abs(vFxW.y - 10.4)); fxLv = min(fxLv, abs(vFxW.y + 3.9));
           fxC *= 1. - fxVert * fxAmp * 1.1 * (1. - smoothstep(0., .45 + .3 * fxMid, fxLv));
           diffuseColor.rgb = fxC;
+          }
           ${DBG ? 'diffuseColor.rgb = vec3(fxBig, fxMid, fxSt);' : ''}`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor + fxRough * ((fxMid - .5) * 1.2 + (fxBig - .5) * .8), .04, 1.);`);
+          roughnessFactor = clamp(roughnessFactor + fxOn * fxRough * ((fxMid - .5) * 1.2 + (fxBig - .5) * .8), .04, 1.);`);
       if (NORMAL) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        {
+        if (fxOn > .5) {
           // height field in metres, octaves faded out once they get smaller than a pixel (no shimmer at distance)
           vec3 fxP = vFxW;
           float fxPx = length(fwidth(fxP));
           float fxW1 = 1. - smoothstep(.2, .5, fxPx * 2.5), fxW2 = 1. - smoothstep(.2, .5, fxPx * 9.), fxW3 = 1. - smoothstep(.2, .5, fxPx * 31.);
-          float fxH0 = fxBmp * (.016 * fxW1 * fxN(fxP * 2.5 + 3.7) + .0095 * fxW2 * fxN(fxP * 9. + 11.3) + .0042 * fxW3 * fxN(fxP * 31. + 7.1));
+          float fxH0 = fxBmp * (.016 * fxW1 * fxN(fxP * 2.5 + 3.7) + .0095 * fxW2 * fxN(fxP * 9. + 11.3) ${LITE ? '' : '+ .0042 * fxW3 * fxN(fxP * 31. + 7.1)'});
           vec3 fxSP = -vViewPosition;
           vec3 fxSX = dFdx(fxSP), fxSY = dFdy(fxSP);
           vec2 fxDH = vec2(dFdx(fxH0), dFdy(fxH0));
@@ -88,11 +122,13 @@
           }
           ${DBG ? 'gl_FragColor = vec4(normal * .5 + .5, 1.); return;' : ''}
         }`);
-      sh.fragmentShader = 'uniform float fxAmp; uniform float fxRough; uniform float fxBmp;\n' + NOISE_GLSL + fs;
+      const tex = noiseTex(); if (tex) sh.uniforms.fxNT = { value: tex };
+      sh.uniforms.fxOn = FXON;
+      sh.fragmentShader = 'uniform float fxAmp; uniform float fxRough; uniform float fxBmp; uniform float fxOn;\n' + glsl(tex) + fs;
       sh.uniforms.fxBmp = { value: bmp };
     };
     const key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
-    m.customProgramCacheKey = () => key() + '|fx' + NOISE + NORMAL + amp + ramp + bmp;
+    m.customProgramCacheKey = () => key() + '|fx' + LITE + NOISE + NORMAL + amp + ramp + bmp;
     m.needsUpdate = true;
   }
 
@@ -113,7 +149,7 @@
       rt.depthTexture = d;
     };
     addDepth(C.renderTarget1); addDepth(C.renderTarget2);
-    const N = mobile ? 8 : 14;
+    const N = LITE ? 6 : 14;
     const aoRT = new T.RenderTarget(2, 2, { depthBuffer: false });
     const quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const quad = new T.Mesh(new T.PlaneGeometry(2, 2));
@@ -156,7 +192,8 @@
           gl_FragColor=dbg>.5?vec4(vec3(ao),1.):vec4(c.rgb*vec3(ao,ao*.99+.01,ao*.97+.03),c.a);}`
     });
     let W = 2, H = 2;
-    const pass = {
+    const res = { aoMat, mixMat, aoRT, quad, quadCam, N, liveOff: LITE };
+    const pass = res.pass = {
       enabled: true, needsSwap: true, clear: false, renderToScreen: false,
       setSize(w, h) {
         W = w; H = h;
@@ -169,8 +206,8 @@
         const FN = C.passes.find(p => p.uniforms && p.uniforms.aK);
         const still = !read.depthTexture;
         const depth = still ? (FN && FN.uniforms.tD.value) : read.depthTexture;
-        this.needsSwap = !!depth;
-        if (!depth) return;
+        this.needsSwap = !!depth && (still || !this.liveOff);    // phones: no AO while moving; the still picture gets it
+        if (!this.needsSwap) return;
         const pI = still ? FN.uniforms.pI.value : (cam.updateMatrixWorld(), cam.projectionMatrixInverse);
         const py = still ? FN.uniforms.pM.value.elements[5] : cam.projectionMatrix.elements[5];
         const au = aoMat.uniforms, mu = mixMat.uniforms;
@@ -185,9 +222,10 @@
         quad.material = mixMat; r.setRenderTarget(this.renderToScreen ? null : write); r.render(quad, quadCam);
       }
     };
+    Object.defineProperty(pass, 'liveOff', { get: () => !!res.liveOff });
     C.insertPass(pass, 1);
     pass.setSize(C._width * C._pixelRatio, C._height * C._pixelRatio);
-    return { pass, aoMat, mixMat, aoRT, quad, quadCam, N };
+    return res;
   }
 
 
@@ -222,6 +260,32 @@
     return { FN, BL };
   }
 
+
+  // ---------- adaptive quality ----------
+  // While the camera moves, time the frames on this device. If the median stays above ~28 ms (under ~35 fps),
+  // step down: first live AO off, then the surface detail off (a uniform, so no shader recompile). Never steps back up.
+  function watchSpeed(ao) {
+    if (location.search.includes('fxkeep')) return;          // tests and screenshots: keep full quality
+    const cam = window.T3.camera, last = cam.position.clone(), ts = [];
+    let prev = 0, level = ao && !LITE ? 2 : 1;
+    if (ao && LITE) ao.liveOff = true;
+    const tick = (t) => {
+      const moving = cam.position.distanceToSquared(last) > 1e-6; last.copy(cam.position);
+      if (moving && prev && !document.hidden) ts.push(t - prev);
+      prev = t;
+      if (ts.length >= 24) {
+        const m = ts.sort((a, b) => a - b)[12]; ts.length = 0;
+        if (m > 28 && level > 0) {
+          if (level === 2 && ao) ao.liveOff = true; else FXON.value = 0;
+          level--; window.FX.level = level; window.FX.slow = m;
+          window.APP.render && window.APP.render();
+        }
+      }
+      if (level > 0) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   function apply() {
     const A = window.APP; if (!A || !A.scene) return;
     A.scene.traverse(o => { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch); });
@@ -232,7 +296,8 @@
     if (NOISE || NORMAL) { apply(); setTimeout(apply, 3000); setTimeout(apply, 8000); }   // later passes pick up meshes added by detail.js
     const ao = AO ? setupAO() : null;
     const aces = ACES ? setupACES() : null;
-    window.FX = { noise: NOISE, normal: NORMAL, ao, aces, stats };
+    window.FX = { noise: NOISE, normal: NORMAL, ao, aces, stats, on: FXON, level: 2 };
+    watchSpeed(ao);
     window.APP.render && window.APP.render();
   };
   start();
