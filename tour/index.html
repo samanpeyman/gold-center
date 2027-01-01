@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>گلد سنتر — تور ۳۶۰ درجه</title>
+<meta name="claude:search" content="تور ۳۶۰ درجهٔ سالن آب‌نمای مجتمع تجاری گلد سنتر. با کشیدن انگشت می‌چرخید و با دو انگشت زوم می‌کنید. A 360-degree virtual tour (panorama viewer) of the Gold Center atrium and its fountain.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:Vazirmatn;font-weight:300 500;src:url(../fonts/vazirmatn-arabic-300-normal.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:600 900;src:url(../fonts/vazirmatn-arabic-600-normal.woff2) format('woff2')}
+:root{--gold:#e8bb5a;--ink:#14110d;--cream:#f4ead8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:var(--cream);font-family:Vazirmatn,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+body::before{content:'';position:fixed;inset:0 0 auto;height:110px;z-index:1;pointer-events:none;background:linear-gradient(#14110dcc,#14110d00)}
+header{z-index:2}
+canvas:active{cursor:grabbing}
+header{position:fixed;top:calc(14px + env(safe-area-inset-top));inset-inline-start:16px;pointer-events:none;text-shadow:0 1px 10px #000a}
+h1{margin:0;font-size:20px;color:var(--gold)}
+header p{margin:2px 0 0;font-size:14px}
+#spots button{position:fixed;left:0;top:0;padding:0;border:0;background:none;color:#fff;font:600 13px Vazirmatn,Tahoma,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;margin:-22px 0 0 -52px;text-shadow:0 1px 6px #000}
+#spots i{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#fff 0 22%,#fff3 24%);box-shadow:0 2px 14px #0008}
+#spots button:hover i,#spots button:focus-visible i{border-color:var(--gold)}
+nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;background:#14110dcc}
+nav button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:none;color:var(--cream);font:600 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
+nav button[aria-current=true]{background:var(--gold);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav[hidden]{display:none}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:12px;background:#14110dcc;font-size:15px;text-align:center;transition:opacity .4s;pointer-events:none}
+#msg.off{opacity:0}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="نمای ۳۶۰ درجه. با کشیدن انگشت یا کلیدهای جهت بچرخانید."></canvas>
+<header><h1>گلد سنتر</h1><p id="where"></p></header>
+<div id="spots"></div>
+<nav id="nav" aria-label="نقطه‌های تور"></nav>
+<div id="msg" role="status">در حال آماده‌سازی…</div>
+<script src="tour.js"></script>
+</body>
+</html>
