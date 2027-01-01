@@ -2,7 +2,7 @@
 // ۱) procedural noise: تغییرات ریز و درشت رنگ و زبری روی همهٔ سطوح، در فضای جهان (بدون بافت تصویری)
 // ۲) normal mapping: برجستگی ریز سطح (دانه‌بندی سنگ، زبری بتن و آسفالت) با آشفته‌کردن نرمال‌ها از همان نویز جهانی
 // ۳) ambient occlusion: SSAO نیم‌رزولوشن روی همان عمق رندر اصلی (بدون رندر دوبارهٔ صحنه)
-// ۵) ACES Filmic: صحنه به‌صورت خطی (HDR) رندر می‌شود، AO و bloom روی HDR، و ACES + sRGB یک‌بار در پاس نهایی
+// ACES Filmic از قبل در خود سایت هست (داخل متریال‌ها) و این فایل به آن دست نمی‌زند
 // با ?fx=0 همهٔ مراحل خاموش می‌شوند (برای مقایسهٔ قبل و بعد).
 (() => {
   // #fx-off (or ?fx=0) turns every stage off, #fx-lite forces the phone profile: hashes survive in the artifact preview
@@ -13,7 +13,7 @@
   // phones: lighter profile (fewer noise layers, no live AO while the camera moves)
   const LITE = matchMedia('(pointer:coarse)').matches || location.search.includes('fxlite') || location.hash === '#fx-lite';
   const FXON = { value: 1 };                              // shared by every patched material: 0 skips the surface detail (no recompile)
-  const NOISE = on('noise'), NORMAL = on('normal'), AO = on('ao'), ACES = on('aces');
+  const NOISE = on('noise'), NORMAL = on('normal'), AO = on('ao');
 
   // noise: one lookup into a small pre-computed tileable 3D texture (WebGL2), or the hash fallback (WebGL1)
   let NT = null;
@@ -229,38 +229,6 @@
   }
 
 
-  // ---------- 5) ACES Filmic at the end of the chain ----------
-  function setupACES() {
-    const T = window.T3, C = T && T.composer, R = window.APP.renderer;
-    const FN = C && C.passes.find(p => p.uniforms && p.uniforms.aK && p.material);
-    const BL = C && C.passes.find(p => 'luminosityThreshold' in p);
-    if (!FN) return null;
-    const key = 'vec4 h=LinearTosRGB(vec4(max(c.rgb,0.),c.a));';
-    const fs = FN.material.fragmentShader;
-    if (!fs.includes(key)) return null;
-    FN.uniforms.fxExp = FN.material.uniforms.fxExp = { value: 1 };
-    FN.material.fragmentShader = `uniform float fxExp;
-      vec3 fxRRT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.432951)+.238081;return a/b;}
-      vec3 fxACES(vec3 c){
-        const mat3 I=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);
-        const mat3 O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
-        c*=fxExp/.6; return clamp(O*fxRRT(I*c),0.,1.);}
-      ` + fs.replace(key, 'c.rgb=fxACES(max(c.rgb,0.));' + key);
-    FN.material.needsUpdate = true;
-    // materials now output linear HDR (they used to tone-map themselves before bloom and AO)
-    R.toneMapping = 0;
-    const thr0 = BL ? BL.luminosityThreshold : 0;
-    const o = FN.render.bind(FN);
-    FN.render = (...a) => {
-      FN.uniforms.fxExp.value = R.toneMappingExposure * 1.08;      // the app still animates exposure per mode; follow it
-      if (BL) BL.luminosityThreshold = thr0 * 1.9;                  // bloom sees HDR now: keep it to real highlights
-      o(...a);
-    };
-    R.toneMapping === 0 && window.APP.scene.traverse(x => x.material && [].concat(x.material).forEach(m => m.needsUpdate = true));
-    return { FN, BL };
-  }
-
-
   // ---------- adaptive quality ----------
   // While the camera moves, time the frames on this device. If the median stays above ~28 ms (under ~35 fps),
   // step down: first live AO off, then the surface detail off (a uniform, so no shader recompile). Never steps back up.
@@ -288,15 +256,24 @@
 
   function apply() {
     const A = window.APP; if (!A || !A.scene) return;
-    A.scene.traverse(o => { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(patch); });
+    // the shopping floors are polished stone, leather, lacquer: weathering and relief are only for outdoors, roof and parking
+    const inside = new Set(), all = new Set(), skin = new Set();
+    A.scene.traverse(o => o.name === 'skin' && o.traverse(c => c.material && [].concat(c.material).forEach(m => skin.add(m))));
+    const walk = (o, ind) => {
+      ind = ind || o === A.PLAN.root;
+      if (o.material) [].concat(o.material).forEach(m => { all.add(m); ind && !(m.name === 'trav' && skin.has(m)) && inside.add(m); });   // the facade stone keeps its weathering
+      o.children.forEach(c => walk(c, ind));
+    };
+    walk(A.scene, false);
+    stats.inside = inside.size;
+    all.forEach(m => inside.has(m) || patch(m));
     A.render && A.render();
   }
   const start = () => {
     if (!(window.APP && window.APP.scene && window.READY)) return setTimeout(start, 250);
     if (NOISE || NORMAL) { apply(); setTimeout(apply, 3000); setTimeout(apply, 8000); }   // later passes pick up meshes added by detail.js
     const ao = AO ? setupAO() : null;
-    const aces = ACES ? setupACES() : null;
-    window.FX = { noise: NOISE, normal: NORMAL, ao, aces, stats, on: FXON, level: 2 };
+    window.FX = { noise: NOISE, normal: NORMAL, ao, stats, on: FXON, level: 2 };
     watchSpeed(ao);
     window.APP.render && window.APP.render();
   };
