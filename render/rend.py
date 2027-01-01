@@ -19,6 +19,11 @@ for M in bpy.data.materials:
         n2=noise(M,3,10,.75);r=M.node_tree.nodes.new('ShaderNodeMapRange');r.inputs[1].default_value=.35;r.inputs[2].default_value=.65;r.inputs[3].default_value=.22;r.inputs[4].default_value=.6;L.new(n2.outputs[0],r.inputs[0]);L.new(r.outputs[0],P.inputs['Roughness'])
     elif nm in('ceil','paint','cream','ivory'):      # roller texture on paint
         setbump(M,P,noise(M,160,2).outputs[0],.12,.0015)
+    elif nm=='o_park':                               # polished epoxy: uneven gloss, tyre haze
+        n=noise(M,.55,10,.7);r=M.node_tree.nodes.new('ShaderNodeMapRange');r.inputs[1].default_value=.32;r.inputs[2].default_value=.68;r.inputs[3].default_value=.07;r.inputs[4].default_value=.34;L.new(n.outputs[0],r.inputs[0]);L.new(r.outputs[0],P.inputs['Roughness']);setbump(M,P,noise(M,14,3).outputs[0],.06,.003)
+    elif nm in('o_pceil','o_con','o_wall'):          # cast concrete: stains and pores
+        n=noise(M,.8,12,.72);r=M.node_tree.nodes.new('ShaderNodeMix');r.data_type='RGBA';r.blend_type='MULTIPLY';r.inputs[0].default_value=1;q=M.node_tree.nodes.new('ShaderNodeMapRange');q.inputs[1].default_value=.3;q.inputs[2].default_value=.7;q.inputs[3].default_value=.68;q.inputs[4].default_value=1.05
+        src=P.inputs['Base Color'].links[0].from_socket;L.new(n.outputs[0],q.inputs[0]);L.new(src,r.inputs[6]);L.new(q.outputs[0],r.inputs[7]);L.new(r.outputs[2],P.inputs['Base Color']);setbump(M,P,noise(M,38,6).outputs[0],.25,.004)
     elif nm=='sofa':                                 # boucle
         setbump(M,P,noise(M,140,5).outputs[0],.9,.006);P.inputs['Sheen Weight'].default_value=.4
     elif nm=='velvet':P.inputs['Sheen Weight'].default_value=.6

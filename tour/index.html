@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>گلد سنتر — تور ۳۶۰ درجه</title>
-<meta name="claude:search" content="تور ۳۶۰ درجهٔ سالن آب‌نمای مجتمع تجاری گلد سنتر. با کشیدن انگشت می‌چرخید و با دو انگشت زوم می‌کنید. A 360-degree virtual tour (panorama viewer) of the Gold Center atrium and its fountain.">
+<meta name="claude:search" content="تور ۳۶۰ درجهٔ مجتمع تجاری گلد سنتر در یازده نقطه: جلوی ساختمان، آب‌نما، مغازه، راهروها، روف و پارکینگ. با کشیدن انگشت می‌چرخید. A 360-degree virtual tour (panorama viewer) of the Gold Center shopping centre with eleven stops.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 @font-face{font-family:Vazirmatn;font-weight:300 500;src:url(../fonts/vazirmatn-arabic-300-normal.woff2) format('woff2')}
@@ -21,8 +21,9 @@ header p{margin:2px 0 0;font-size:14px}
 #spots button{position:fixed;left:0;top:0;padding:0;border:0;background:none;color:#fff;font:600 13px Vazirmatn,Tahoma,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;margin:-22px 0 0 -52px;text-shadow:0 1px 6px #000}
 #spots i{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#fff 0 22%,#fff3 24%);box-shadow:0 2px 14px #0008}
 #spots button:hover i,#spots button:focus-visible i{border-color:var(--gold)}
-nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;background:#14110dcc}
-nav button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:none;color:var(--cream);font:600 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
+nav{max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;background:#14110dcc}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:none;color:var(--cream);font:600 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
 nav button[aria-current=true]{background:var(--gold);color:var(--ink)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 nav[hidden]{display:none}

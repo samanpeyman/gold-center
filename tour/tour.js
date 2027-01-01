@@ -2,10 +2,17 @@
 (() => {
   // p: plan position [x, z] and eye height in metres; yaw/pitch: first look, degrees (0 = along +z of the plan)
   const STOPS = window.STOPS || {
+    e: { name: 'جلوی ساختمان', p: [26, -22, .7], yaw: 290, pitch: 8 },
+    f: { name: 'ورودی', p: [8, -9, 1.6], yaw: 318, pitch: 4 },
     a: { name: 'کنار آب‌نما', p: [.3, -7.9, 1.6], yaw: 0, pitch: 6 },
     d: { name: 'ویترین جواهرات', p: [1.5, -13.9, 1.55], yaw: 180, pitch: -3 },
-    b: { name: 'آن طرف آب‌نما', p: [-3, 8.3, 1.6], yaw: 160, pitch: 4 },
-    c: { name: 'طبقهٔ اول', p: [0, -9.2, 7.2], yaw: 0, pitch: -6 }
+    h: { name: 'داخل مغازه', p: [1.5, -20.3, 1.6], yaw: 200, pitch: -4 },
+    g: { name: 'راهرو همکف', p: [-6.3, 18, 1.6], yaw: 50, pitch: 0 },
+    c: { name: 'بالکن طبقهٔ اول', p: [.4, -8.2, 7.2], yaw: 0, pitch: -14 },
+    i: { name: 'راهرو طبقهٔ اول', p: [-6.3, 18, 7.2], yaw: 50, pitch: 0 },
+    j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: 60, pitch: -4 },
+    k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 90, pitch: 0 },
+    l: { name: 'پارکینگ', p: [-12.2, 4.6, -2.3], yaw: 40, pitch: -4 }
   };
   const $ = id => document.getElementById(id), cv = $('c'), msg = $('msg'), R = Math.PI / 180;
   const opt = { antialias: false, alpha: false, powerPreference: 'high-performance' }, gl2 = cv.getContext('webgl2', opt), gl = gl2 || cv.getContext('webgl', opt);
@@ -52,10 +59,10 @@
     try {
       const t = texs[id] || await load(id, 's'); const first = !cur;
       texs[id] = t; cur = id; show(t); vy = vp = 0;
-      if (first) { yaw = s.yaw; pitch = s.pitch; }
+      yaw = s.yaw; pitch = s.pitch;
       clearTimeout(slow); if (first) { msg.textContent = 'برای چرخیدن، بکشید'; tip = setTimeout(() => msg.classList.add('off'), 2600); } else msg.classList.add('off');
       $('where').textContent = s.name;
-      for (const b of $('nav').children) b.setAttribute('aria-current', b.dataset.id === id);
+      for (const b of $('nav').children) { b.setAttribute('aria-current', b.dataset.id === id); if (b.dataset.id === id) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
       spots(); busy = false;
       if (!t.full) {
         const f = await load(id, 'l'); f.full = true; const old = texs[id]; texs[id] = f;
@@ -71,7 +78,8 @@
   else $('nav').hidden = true;
   function spots() {
     $('spots').textContent = '';
-    pins = ids.filter(i => i !== cur).map(id => {
+    const near = { e: 'fl', f: 'eadl', l: 'fa', a: 'fdcg', d: 'ahf', h: 'da', g: 'ai', c: 'aik', i: 'cgk', j: 'kc', k: 'jc' }[cur];
+    pins = ids.filter(i => i !== cur && (!near || near.includes(i))).map(id => {
       const a = STOPS[cur].p, q = STOPS[id].p, dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz), dy = q[2] - a[2] - 1.0;
       const b = document.createElement('button'); b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = STOPS[id].name; b.onclick = () => go(id); $('spots').append(b);
       return { b, d: [dx, Math.max(-.5 * l, Math.min(.5 * l, dy)), dz] };

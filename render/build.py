@@ -58,7 +58,7 @@ def mk(x):
         b=N.new('ShaderNodeBevel');b.samples=3;b.inputs['Radius'].default_value=.006;nrm=b.outputs[0]
     if nrm:L.new(nrm,P.inputs['Normal'])
     em=[v*(x.get('ei') or 0) for v in(x.get('em') or [0,0,0])]
-    warm=nm in('led','o_led','glow','node','twig','sign','esign','k_sign','o_cool','k_shade','d_sign','o_lampf','o_win','o_city')
+    warm=nm in('led','o_led','glow','node','twig','sign','esign','k_sign','o_cool','o_plamp','o_sgn','k_shade','d_sign','o_lampf','o_win','o_city')
     if max(em)>0 and warm:
         k={'glow':lamp*2.2,'led':lamp,'o_led':lamp,'o_city':.25}.get(nm,lamp*.5)
         if x.get('emap'):
