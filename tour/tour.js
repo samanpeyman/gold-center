@@ -10,8 +10,10 @@
     g: { name: 'راهرو همکف', p: [-6.3, 18, 1.6], yaw: 4, pitch: 0 },
     c: { name: 'بالکن طبقهٔ اول', p: [.4, -8.2, 7.2], yaw: 0, pitch: -14 },
     i: { name: 'راهرو طبقهٔ اول', p: [-6.3, 18, 7.2], yaw: 4, pitch: 0 },
-    // roof redesign:     j: { name: 'فودکورت روف', p: [.7, -20.8, 12], yaw: -55, pitch: -6 },
-    // roof redesign:     k: { name: 'گنبد روف', p: [-7.6, -1, 12], yaw: 62, pitch: 0 },
+    k: { name: 'روف‌گاردن', p: [-15.5, 3.6, 12.1], yaw: 38, pitch: -4 },
+    j: { name: 'رستوران روف', p: [-12.85, 21.4, 12.05], yaw: 150, pitch: -5 },
+    n: { name: 'لانژ روف', p: [13, 13.4, 12.1], yaw: 300, pitch: -6 },
+    m: { name: 'باشگاه روف', p: [13.2, 27.7, 12.05], yaw: 262, pitch: -4 },
     l: { name: 'پارکینگ', p: [-12.2, 4.6, -2.3], yaw: 12, pitch: -3 }
   };
   const $ = id => document.getElementById(id), cv = $('c'), msg = $('msg'), R = Math.PI / 180;
@@ -78,7 +80,7 @@
   else $('nav').hidden = true;
   function spots() {
     $('spots').textContent = '';
-    const near = { e: 'f', f: 'eadl', l: 'fa', a: 'fdcg', d: 'ahf', h: 'da', g: 'ai', c: 'aik', i: 'cgk', j: 'kc', k: 'jc' }[cur];
+    const near = { e: 'f', f: 'eadl', l: 'fa', a: 'fdcg', d: 'ahf', h: 'da', g: 'ai', c: 'aik', i: 'cgk', j: 'kn', k: 'jnc', n: 'kmj', m: 'nj' }[cur];
     pins = ids.filter(i => i !== cur && (!near || near.includes(i))).map(id => {
       const a = STOPS[cur].p, q = STOPS[id].p, dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz), dy = q[2] - a[2] - 1.0;
       const b = document.createElement('button'); b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = STOPS[id].name; b.onclick = () => go(id); $('spots').append(b);
