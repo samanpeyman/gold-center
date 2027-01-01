@@ -78,7 +78,7 @@
   else $('nav').hidden = true;
   function spots() {
     $('spots').textContent = '';
-    const near = { e: 'fl', f: 'eadl', l: 'fa', a: 'fdcg', d: 'ahf', h: 'da', g: 'ai', c: 'aik', i: 'cgk', j: 'kc', k: 'jc' }[cur];
+    const near = { e: 'f', f: 'eadl', l: 'fa', a: 'fdcg', d: 'ahf', h: 'da', g: 'ai', c: 'aik', i: 'cgk', j: 'kc', k: 'jc' }[cur];
     pins = ids.filter(i => i !== cur && (!near || near.includes(i))).map(id => {
       const a = STOPS[cur].p, q = STOPS[id].p, dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz), dy = q[2] - a[2] - 1.0;
       const b = document.createElement('button'); b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = STOPS[id].name; b.onclick = () => go(id); $('spots').append(b);
